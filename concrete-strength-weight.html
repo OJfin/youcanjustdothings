@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConcreteIQ — Weight Model</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Roboto+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f2ede6;--surf:#faf8f4;--deep:#1c1917;--mid:#3d3832;
+  --muted:#8c857c;--line:#d9d2c8;--accent:#c0392b;--green:#1e7a56;
+  --amber:#b85c00;--blue:#1a5e8a;--chip:#ede8e0;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--deep);font-family:'Space Grotesk',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(180,160,130,.07) 0%,transparent 60%),radial-gradient(circle at 80% 70%,rgba(160,140,110,.06) 0%,transparent 55%);pointer-events:none;z-index:0;}
+.wrapper{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 24px;}
+
+/* ── HEADER ── */
+header{padding:32px 0 24px;border-bottom:2px solid var(--deep);display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.brand{display:flex;flex-direction:column;gap:3px;}
+.brand-top{display:flex;align-items:center;gap:12px;}
+.bicon{width:42px;height:42px;background:var(--deep);display:grid;place-items:center;border-radius:4px;}
+.bicon svg{width:20px;height:20px;fill:var(--bg);}
+.bname{font-size:1.8rem;font-weight:700;letter-spacing:-.03em;line-height:1;}
+.bname span{color:var(--accent);}
+.bsub{font-family:'Roboto Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;padding-left:54px;}
+
+/* ── PAGE SECTIONS NAV ── */
+.page-nav{display:flex;gap:0;border-bottom:2px solid var(--deep);margin-bottom:0;}
+.pnav-btn{padding:12px 24px;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:none;background:transparent;cursor:pointer;color:var(--muted);font-family:'Space Grotesk',sans-serif;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.pnav-btn.active{color:var(--deep);border-bottom-color:var(--accent);}
+.pnav-btn:hover{color:var(--deep);}
+
+/* ── PAGE SECTIONS ── */
+.page-section{display:none;padding-top:24px;}
+.page-section.active{display:block;}
+
+/* ── GRID LAYOUTS ── */
+.top-grid{display:grid;grid-template-columns:1fr 380px;gap:18px;align-items:start;}
+@media(max-width:840px){.top-grid{grid-template-columns:1fr;}}
+.props-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:18px 0 30px;}
+@media(max-width:1000px){.props-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:560px){.props-grid{grid-template-columns:1fr;}}
+
+/* ── CARDS ── */
+.card{background:var(--surf);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;animation:fi .4s ease both;}
+.card:nth-child(2){animation-delay:.06s;}
+@keyframes fi{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.ch{padding:13px 18px;border-bottom:1.5px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--chip);}
+.ct{font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);}
+.ctag{font-family:'Roboto Mono',monospace;font-size:.56rem;color:var(--muted);background:var(--line);padding:2px 6px;border-radius:3px;}
+.cb{padding:18px;}
+
+/* ── BATCH TOGGLE ── */
+.btog{display:flex;background:var(--chip);border:1.5px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px;}
+.bbtn{flex:1;padding:8px;text-align:center;font-size:.7rem;font-weight:600;cursor:pointer;color:var(--muted);border:none;background:transparent;font-family:'Space Grotesk',sans-serif;transition:all .2s;}
+.bbtn.active{background:var(--deep);color:var(--bg);border-radius:4px;margin:2px;}
+
+/* ── SECTION LABELS ── */
+.sec{font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;margin-top:17px;display:flex;align-items:center;gap:7px;}
+.sec:first-of-type{margin-top:0;}
+.sec::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* ── INPUTS ── */
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+@media(max-width:480px){.r2,.r3{grid-template-columns:1fr;}}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.fw{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:5px;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s;}
+.fw:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(192,57,43,.1);}
+.fw input,.fw select{flex:1;border:none;outline:none;padding:8px 9px;font-family:'Roboto Mono',monospace;font-size:.82rem;color:var(--deep);background:transparent;-moz-appearance:textfield;}
+.fw input::-webkit-outer-spin-button,.fw input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.fw select{cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:.78rem;}
+.unit{display:flex;align-items:center;padding:0 8px;background:var(--chip);border-left:1.5px solid var(--line);font-family:'Roboto Mono',monospace;font-size:.58rem;color:var(--muted);white-space:nowrap;}
+
+/* ── WEIGHT BARS ── */
+.wvis{margin:13px 0;background:var(--chip);border:1.5px solid var(--line);border-radius:6px;padding:11px;}
+.wvlbl{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.wstack{display:flex;gap:5px;align-items:flex-end;height:68px;}
+.wbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;}
+.wbar{width:100%;border-radius:3px 3px 0 0;transition:height .6s cubic-bezier(.25,.46,.45,.94);min-height:4px;}
+.wval{font-family:'Roboto Mono',monospace;font-size:.54rem;font-weight:500;color:var(--mid);text-align:center;white-space:nowrap;}
+.wname{font-size:.52rem;color:var(--muted);text-align:center;}
+
+/* ── RATIO STRIP ── */
+.rstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:11px 0;}
+.rbox{background:var(--chip);border:1.5px solid var(--line);border-radius:5px;padding:8px 10px;}
+.rlbl{font-size:.55rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
+.rval{font-family:'Roboto Mono',monospace;font-size:1rem;font-weight:500;color:var(--deep);transition:color .3s;}
+.rsub{font-size:.52rem;color:var(--muted);margin-top:1px;}
+
+/* ── BUTTON ── */
+.pbtn{width:100%;margin-top:15px;padding:12px;background:var(--deep);color:var(--bg);border:none;border-radius:6px;cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:.87rem;font-weight:700;letter-spacing:.06em;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px;}
+.pbtn:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 4px 16px rgba(192,57,43,.25);}
+.pbtn svg{width:15px;height:15px;fill:currentColor;}
+
+/* ── STRENGTH RESULT ── */
+.rhero{text-align:center;padding:20px 16px 14px;border-bottom:1.5px solid var(--line);}
+.rlbl2{font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.rnum{font-family:'Roboto Mono',monospace;font-size:4.6rem;font-weight:500;line-height:1;color:var(--deep);letter-spacing:-.04em;transition:all .35s;}
+.rmpa{font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px;}
+.rbadge{display:inline-flex;align-items:center;gap:5px;margin-top:11px;padding:5px 15px;border-radius:20px;font-size:.76rem;font-weight:700;letter-spacing:.06em;border:2px solid;transition:all .35s;}
+
+/* ── GAUGE ── */
+.gsec{padding:13px 18px;border-bottom:1.5px solid var(--line);}
+.grow{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1.5px solid var(--line);}
+.gseg{flex:1;border-right:1px solid var(--surf);transition:opacity .3s;}
+.gseg:last-child{border-right:none;}
+.gseg.lit{opacity:1;}.gseg.dim{opacity:.15;}.gseg.cur{outline:2px solid rgba(0,0,0,.28);outline-offset:-2px;}
+.gticks{display:flex;justify-content:space-between;margin-top:4px;}
+.gtick{font-family:'Roboto Mono',monospace;font-size:.52rem;color:var(--muted);}
+
+/* ── STATS TABLE ── */
+.ssec{padding:13px 18px;border-bottom:1.5px solid var(--line);}
+.stable{width:100%;border-collapse:collapse;}
+.stable tr{border-bottom:1px solid var(--line);}
+.stable tr:last-child{border-bottom:none;}
+.stable td{padding:6px 3px;font-size:.69rem;}
+.stable td:first-child{color:var(--muted);}
+.stable td:last-child{text-align:right;font-family:'Roboto Mono',monospace;font-weight:500;color:var(--deep);}
+
+/* ── PROP PANELS ── */
+.pp{background:var(--surf);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;animation:fi .4s ease both;}
+.pp:nth-child(1){animation-delay:.10s;}.pp:nth-child(2){animation-delay:.15s;}.pp:nth-child(3){animation-delay:.20s;}.pp:nth-child(4){animation-delay:.25s;}
+.ppbar{height:3px;}
+.pp-w  .ppbar{background:#4a9bbf;}
+.pp-dn .ppbar{background:var(--amber);}
+.pp-d  .ppbar{background:var(--green);}
+.pp-sum .ppbar{background:var(--accent);}
+.pph{padding:11px 15px;border-bottom:1.5px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--chip);}
+.ppt{font-size:.64rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);}
+.ppb{padding:14px 15px;}
+.pbig{font-family:'Roboto Mono',monospace;font-size:2.3rem;font-weight:500;line-height:1;color:var(--deep);transition:all .35s;}
+.punit{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:2px;}
+.ptag{display:inline-block;margin-top:7px;padding:3px 10px;font-size:.6rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;border:1.5px solid;border-radius:3px;transition:all .35s;}
+.phbar{height:6px;background:var(--chip);border:1.5px solid var(--line);border-radius:2px;margin:9px 0 3px;overflow:hidden;}
+.phfill{height:100%;width:0%;transition:width .7s ease;border-radius:2px;}
+.phscale{display:flex;justify-content:space-between;font-size:.49rem;color:var(--muted);}
+.pt{width:100%;border-collapse:collapse;margin-top:9px;}
+.pt tr{border-bottom:1px solid var(--line);}
+.pt tr:last-child{border-bottom:none;}
+.pt td{padding:5px 2px;font-size:.64rem;}
+.pt td:first-child{color:var(--muted);}
+.pt td:last-child{text-align:right;font-family:'Roboto Mono',monospace;color:var(--deep);}
+.pnote{margin-top:9px;padding:8px 10px;font-size:.61rem;line-height:1.6;border-left:2px solid;display:none;border-radius:0 3px 3px 0;}
+.pnote.ok{border-color:var(--green);color:var(--green);background:rgba(30,122,86,.08);}
+.pnote.warn{border-color:var(--amber);color:var(--amber);background:rgba(184,92,0,.08);}
+.pnote.crit{border-color:var(--accent);color:var(--accent);background:rgba(192,57,43,.08);}
+
+/* ── SCORE BARS ── */
+.srow{display:flex;flex-direction:column;gap:5px;margin-top:10px;}
+.sitem{display:flex;align-items:center;gap:6px;font-size:.59rem;}
+.slbl{color:var(--muted);width:74px;flex-shrink:0;}
+.sbtrack{flex:1;height:5px;background:var(--chip);border:1.5px solid var(--line);border-radius:2px;overflow:hidden;}
+.sbfill{height:100%;transition:width .6s ease;}
+.sval{font-family:'Roboto Mono',monospace;color:var(--deep);width:28px;text-align:right;font-size:.57rem;}
+.ovscore{text-align:center;margin-top:11px;padding:10px;background:var(--chip);border:1.5px solid var(--line);border-radius:5px;}
+.ovnum{font-family:'Roboto Mono',monospace;font-size:2.6rem;font-weight:500;color:var(--deep);line-height:1;}
+.ovlbl{font-size:.56rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;}
+
+/* ══════════════════════════════
+   CEMENT BAG CALCULATOR SECTION
+   ══════════════════════════════ */
+.bag-section{padding-bottom:40px;}
+
+/* Hero intro */
+.bag-intro{background:var(--deep);color:var(--bg);border-radius:8px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.bag-intro-icon{font-size:2.5rem;flex-shrink:0;}
+.bag-intro-text h2{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin-bottom:4px;}
+.bag-intro-text p{font-size:.72rem;color:rgba(255,255,255,.65);line-height:1.6;max-width:560px;}
+
+/* Two-column calc layout */
+.bag-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+@media(max-width:780px){.bag-grid{grid-template-columns:1fr;}}
+
+/* Preset ratio chips */
+.ratio-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.rpchip{padding:5px 12px;border-radius:20px;font-size:.66rem;font-weight:700;letter-spacing:.04em;border:1.5px solid var(--line);cursor:pointer;background:var(--chip);color:var(--muted);transition:all .2s;}
+.rpchip:hover,.rpchip.sel{background:var(--deep);color:var(--bg);border-color:var(--deep);}
+
+/* Mix ratio visual */
+.mix-vis{display:flex;height:28px;border-radius:4px;overflow:hidden;margin:10px 0 5px;border:1.5px solid var(--line);}
+.mv-cement{background:#c8bfb0;display:flex;align-items:center;justify-content:center;font-size:.56rem;font-weight:700;color:var(--deep);transition:flex .5s ease;overflow:hidden;white-space:nowrap;}
+.mv-sand{background:#c8a84a;display:flex;align-items:center;justify-content:center;font-size:.56rem;font-weight:700;color:var(--deep);transition:flex .5s ease;overflow:hidden;white-space:nowrap;}
+.mv-granite{background:#7a6d60;display:flex;align-items:center;justify-content:center;font-size:.56rem;font-weight:700;color:#fff;transition:flex .5s ease;overflow:hidden;white-space:nowrap;}
+.mv-labels{display:flex;gap:10px;flex-wrap:wrap;}
+.mv-leg{display:flex;align-items:center;gap:4px;font-size:.57rem;color:var(--muted);}
+.mv-dot{width:8px;height:8px;border-radius:1px;}
+
+/* Element shape preview */
+.shape-preview{background:var(--chip);border:1.5px solid var(--line);border-radius:6px;padding:12px;margin-top:10px;text-align:center;}
+.shape-svg{display:block;margin:0 auto 6px;}
+.shape-dim-label{font-family:'Roboto Mono',monospace;font-size:.6rem;color:var(--muted);}
+
+/* Results big grid */
+.bag-results{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;}
+.br-cell{background:var(--surf);padding:18px 16px;display:flex;flex-direction:column;gap:3px;}
+.br-cell.highlight{background:var(--deep);}
+.brc-lbl{font-size:.58rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.br-cell.highlight .brc-lbl{color:rgba(255,255,255,.55);}
+.brc-val{font-family:'Roboto Mono',monospace;font-size:2rem;font-weight:500;color:var(--deep);line-height:1.1;transition:all .35s;}
+.br-cell.highlight .brc-val{color:#fff;font-size:2.8rem;}
+.brc-sub{font-size:.58rem;color:var(--muted);margin-top:2px;}
+.br-cell.highlight .brc-sub{color:rgba(255,255,255,.5);}
+
+/* Materials breakdown table */
+.mat-breakdown{background:var(--surf);border:1.5px solid var(--line);border-radius:8px;margin-top:18px;overflow:hidden;}
+.mat-breakdown-head{padding:12px 16px;background:var(--chip);border-bottom:1.5px solid var(--line);font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);}
+.mat-table{width:100%;border-collapse:collapse;}
+.mat-table th{padding:8px 14px;font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;background:var(--chip);border-bottom:1px solid var(--line);}
+.mat-table th:last-child{text-align:right;}
+.mat-table td{padding:10px 14px;font-size:.72rem;border-bottom:1px solid var(--line);}
+.mat-table tr:last-child td{border-bottom:none;}
+.mat-table td:first-child{color:var(--muted);}
+.mat-table td:nth-child(2){font-family:'Roboto Mono',monospace;color:var(--deep);}
+.mat-table td:nth-child(3){font-family:'Roboto Mono',monospace;color:var(--deep);}
+.mat-table td:last-child{font-family:'Roboto Mono',monospace;font-weight:600;color:var(--accent);text-align:right;}
+.mat-row-cement td:first-child::before{content:'';display:inline-block;width:8px;height:8px;background:#c8bfb0;border-radius:1px;margin-right:6px;vertical-align:middle;}
+.mat-row-sand td:first-child::before{content:'';display:inline-block;width:8px;height:8px;background:#c8a84a;border-radius:1px;margin-right:6px;vertical-align:middle;}
+.mat-row-granite td:first-child::before{content:'';display:inline-block;width:8px;height:8px;background:#7a6d60;border-radius:1px;margin-right:6px;vertical-align:middle;}
+.mat-row-water td:first-child::before{content:'';display:inline-block;width:8px;height:8px;background:#4a9bbf;border-radius:1px;margin-right:6px;vertical-align:middle;}
+
+/* Bag visual strip */
+.bag-strip{background:var(--surf);border:1.5px solid var(--line);border-radius:8px;margin-top:18px;padding:18px;}
+.bag-strip-lbl{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.bags-visual{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-end;}
+.bag-icon{width:30px;height:40px;background:var(--deep);border-radius:3px 3px 4px 4px;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bag-icon::before{content:'';position:absolute;top:0;left:4px;right:4px;height:6px;background:rgba(255,255,255,.15);border-radius:0 0 2px 2px;}
+.bag-icon svg{width:12px;height:12px;fill:rgba(255,255,255,.7);}
+.bag-icon.partial{background:var(--chip);border:1.5px dashed var(--line);}
+.bag-icon.partial svg{fill:var(--muted);}
+.bag-count-lbl{font-family:'Roboto Mono',monospace;font-size:.58rem;color:var(--muted);margin-top:8px;}
+
+/* Waste tip box */
+.waste-tip{background:#fff8f0;border:1.5px solid var(--amber);border-radius:6px;padding:12px 14px;margin-top:14px;font-size:.68rem;line-height:1.65;color:var(--amber);}
+.waste-tip strong{font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.6rem;display:block;margin-bottom:3px;}
+
+/* Divider */
+.section-divider{border:none;border-top:2px solid var(--line);margin:32px 0;}
+
+/* footer */
+footer{border-top:1.5px solid var(--line);padding:16px 0 26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.58rem;color:var(--muted);font-family:'Roboto Mono',monospace;}
+
+@keyframes pop{0%{transform:scale(.94);opacity:.6;}60%{transform:scale(1.03);}100%{transform:scale(1);opacity:1;}}
+.pop{animation:pop .35s ease;}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<!-- ════ HEADER ════ -->
+<header>
+  <div class="brand">
+    <div class="brand-top">
+      <div class="bicon"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg></div>
+      <div class="bname">Concrete<span>IQ</span></div>
+    </div>
+    <div class="bsub">Weight-Based Model · ACI 211 / IS 10262 · Strength + Bag Calculator</div>
+  </div>
+</header>
+
+<!-- ════ PAGE NAV ════ -->
+<nav class="page-nav">
+  <button class="pnav-btn active" onclick="showPage('strength',this)">⚡ Strength Predictor</button>
+  <button class="pnav-btn"        onclick="showPage('bags',this)">🧱 Cement Bag Calculator</button>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 1: STRENGTH PREDICTOR
+     ══════════════════════════════════════════════════ -->
+<div class="page-section active" id="page-strength">
+
+<div class="top-grid">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="ch"><span class="ct">Batch Weight Inputs</span><span class="ctag">SYS-01 · kg/batch</span></div>
+    <div class="cb">
+      <div class="btog">
+        <button class="bbtn active" id="btnBag"  onclick="setBatch('bag')">Per 50 kg Bag</button>
+        <button class="bbtn"        id="btnM3"   onclick="setBatch('m3')">Per m³</button>
+        <button class="bbtn"        id="btnSite" onclick="setBatch('site')">Custom Batch</button>
+      </div>
+
+      <div class="sec">Cementitious Materials</div>
+      <div class="r2">
+        <div class="field"><label>Cement Weight</label><div class="fw"><input type="number" id="cement" value="50" min="5" max="600" step="0.5"><span class="unit">kg</span></div></div>
+        <div class="field"><label>Cement Grade</label><div class="fw"><select id="cementGrade"><option value="33">OPC 33</option><option value="43" selected>OPC 43</option><option value="53">OPC 53</option><option value="52.5">PPC 52.5</option><option value="42.5">GGBS 42.5</option></select></div></div>
+        <div class="field"><label>Water Weight</label><div class="fw"><input type="number" id="water" value="25" min="5" max="300" step="0.5"><span class="unit">kg</span></div></div>
+        <div class="field"><label>Fly Ash / SCM</label><div class="fw"><input type="number" id="flyash" value="0" min="0" max="300" step="0.5"><span class="unit">kg</span></div></div>
+      </div>
+
+      <div class="sec">Aggregate Weights</div>
+      <div class="r2">
+        <div class="field"><label>Fine Aggregate (Sand)</label><div class="fw"><input type="number" id="fineAgg" value="85" min="5" max="900" step="0.5"><span class="unit">kg</span></div></div>
+        <div class="field"><label>Coarse Aggregate (Granite)</label><div class="fw"><input type="number" id="coarseAgg" value="130" min="5" max="1400" step="0.5"><span class="unit">kg</span></div></div>
+        <div class="field"><label>Max Agg. Size</label><div class="fw"><select id="aggSize"><option value="10">10 mm</option><option value="20" selected>20 mm</option><option value="40">40 mm</option></select></div></div>
+        <div class="field"><label>Agg. Moisture</label><div class="fw"><select id="aggCond"><option value="1.00" selected>SSD</option><option value="0.97">Air-dry</option><option value="1.02">Wet surface</option><option value="0.94">Oven-dry</option></select></div></div>
+      </div>
+
+      <!-- Live weight bar chart -->
+      <div class="wvis">
+        <div class="wvlbl">Batch Weight Breakdown (kg)</div>
+        <div class="wstack">
+          <div class="wbwrap"><div class="wval" id="wvC">50 kg</div><div class="wbar" id="wbC" style="background:#c8bfb0;height:38%"></div><div class="wname">Cement</div></div>
+          <div class="wbwrap"><div class="wval" id="wvW">25 kg</div><div class="wbar" id="wbW" style="background:#4a9bbf;height:19%"></div><div class="wname">Water</div></div>
+          <div class="wbwrap"><div class="wval" id="wvFA">85 kg</div><div class="wbar" id="wbFA" style="background:#c8a84a;height:65%"></div><div class="wname">Fine Agg</div></div>
+          <div class="wbwrap"><div class="wval" id="wvCA">130 kg</div><div class="wbar" id="wbCA" style="background:#7a6d60;height:100%"></div><div class="wname">Coarse Agg</div></div>
+          <div class="wbwrap" id="flyWrap" style="display:none"><div class="wval" id="wvAsh">0 kg</div><div class="wbar" id="wbAsh" style="background:#9b59b6;height:0%"></div><div class="wname">Fly Ash</div></div>
+        </div>
+      </div>
+
+      <!-- Ratio strip -->
+      <div class="rstrip">
+        <div class="rbox"><div class="rlbl">w/c</div><div class="rval" id="wcL">0.500</div><div class="rsub">water/cement</div></div>
+        <div class="rbox"><div class="rlbl">w/b</div><div class="rval" id="wbL">0.500</div><div class="rsub">water/binder</div></div>
+        <div class="rbox"><div class="rlbl">a/c</div><div class="rval" id="acL">4.30</div><div class="rsub">(FA+CA)/C</div></div>
+      </div>
+
+      <div class="sec">Admixtures &amp; Curing</div>
+      <div class="r2">
+        <div class="field"><label>Plasticizer / SP</label><div class="fw"><input type="number" id="plasticizer" value="0" min="0" max="5" step="0.05"><span class="unit">% bwoc</span></div></div>
+        <div class="field"><label>Curing Age</label><div class="fw"><select id="curingAge"><option value="3">3 days</option><option value="7">7 days</option><option value="28" selected>28 days</option><option value="56">56 days</option><option value="90">90 days</option></select></div></div>
+        <div class="field"><label>Compaction</label><div class="fw"><select id="compaction"><option value="1.00">Vacuum/full</option><option value="0.97" selected>Mech. vibration</option><option value="0.92">Manual rodding</option><option value="0.85">Poor compaction</option></select></div></div>
+        <div class="field"><label>Curing Condition</label><div class="fw"><select id="curingCond"><option value="1.00" selected>Moist/water</option><option value="0.90">Air (sheltered)</option><option value="0.80">Air (exposed)</option><option value="1.08">Steam/accel.</option></select></div></div>
+      </div>
+
+      <button class="pbtn" onclick="runAll()">
+        <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+        Calculate All Properties
+      </button>
+    </div>
+  </div>
+
+  <!-- STRENGTH OUTPUT CARD -->
+  <div class="card">
+    <div class="ch"><span class="ct">Compressive Strength</span><span class="ctag">OUT-01</span></div>
+    <div class="rhero">
+      <div class="rlbl2">Predicted f'c</div>
+      <div class="rnum" id="resultNum">—</div>
+      <div class="rmpa">N/mm²  ·  MPa</div>
+      <div class="rbadge" id="gradeBadge">Run prediction</div>
+    </div>
+    <div class="gsec">
+      <div class="grow">
+        <div class="gseg dim" style="background:#d9d2c8" data-min="0"  data-max="10"></div>
+        <div class="gseg dim" style="background:#c4a95e" data-min="10" data-max="15"></div>
+        <div class="gseg dim" style="background:#b8a86e" data-min="15" data-max="20"></div>
+        <div class="gseg dim" style="background:#5aaa82" data-min="20" data-max="25"></div>
+        <div class="gseg dim" style="background:#2e8f5e" data-min="25" data-max="30"></div>
+        <div class="gseg dim" style="background:#1a7a9e" data-min="30" data-max="40"></div>
+        <div class="gseg dim" style="background:#1a5e8a" data-min="40" data-max="55"></div>
+        <div class="gseg dim" style="background:#c0392b" data-min="55" data-max="9999"></div>
+      </div>
+      <div class="gticks"><span class="gtick">0</span><span class="gtick">10</span><span class="gtick">15</span><span class="gtick">20</span><span class="gtick">25</span><span class="gtick">30</span><span class="gtick">40</span><span class="gtick">55+</span></div>
+    </div>
+    <div class="ssec">
+      <table class="stable">
+        <tr><td>Batch total</td>        <td id="sBatch">—</td></tr>
+        <tr><td>w/c ratio</td>          <td id="sWC">—</td></tr>
+        <tr><td>w/b ratio</td>          <td id="sWB">—</td></tr>
+        <tr><td>Agg/cement ratio</td>   <td id="sAC">—</td></tr>
+        <tr><td>FA / total agg.</td>    <td id="sFA">—</td></tr>
+        <tr><td>Nominal mix C:FA:CA</td><td id="sNom">—</td></tr>
+        <tr><td>28-day ref. f'c</td>    <td id="s28">—</td></tr>
+        <tr><td>Grade (ACI/IS)</td>     <td id="sGrade">—</td></tr>
+      </table>
+    </div>
+    <div class="pnote" id="strNote" style="margin:12px 18px;"></div>
+  </div>
+
+</div><!-- end top-grid -->
+
+<!-- PROPERTY PANELS: Workability / Density / Durability / Overall -->
+<div class="props-grid">
+
+  <!-- WORKABILITY -->
+  <div class="pp pp-w">
+    <div class="ppbar"></div>
+    <div class="pph"><span class="ppt">💧 Workability</span><span class="ctag">PROP-01</span></div>
+    <div class="ppb">
+      <div class="pbig" id="wkSlump">—</div>
+      <div class="punit">mm slump</div>
+      <div class="ptag" id="wkClass" style="border-color:#4a9bbf;color:#4a9bbf">—</div>
+      <div class="phbar"><div class="phfill" id="wkBar" style="background:#4a9bbf"></div></div>
+      <div class="phscale"><span>Stiff (10)</span><span>Med (100)</span><span>High (220mm)</span></div>
+      <table class="pt">
+        <tr><td>Slump class</td>    <td id="wkCls">—</td></tr>
+        <tr><td>Vebe time</td>      <td id="wkVebe">—</td></tr>
+        <tr><td>Comp. factor</td>   <td id="wkCF">—</td></tr>
+        <tr><td>Flow class</td>     <td id="wkFlow">—</td></tr>
+      </table>
+      <div class="pnote" id="wkNote"></div>
+    </div>
+  </div>
+
+  <!-- DENSITY -->
+  <div class="pp pp-dn">
+    <div class="ppbar"></div>
+    <div class="pph"><span class="ppt">⚖️ Density</span><span class="ctag">PROP-02</span></div>
+    <div class="ppb">
+      <div class="pbig" id="dnFresh">—</div>
+      <div class="punit">kg/m³ fresh</div>
+      <div class="ptag" id="dnClass" style="border-color:var(--amber);color:var(--amber)">—</div>
+      <div class="phbar"><div class="phfill" id="dnBar" style="background:var(--amber)"></div></div>
+      <div class="phscale"><span>1800</span><span>2200</span><span>2600+ kg/m³</span></div>
+      <table class="pt">
+        <tr><td>Fresh density</td>    <td id="dnFr">—</td></tr>
+        <tr><td>Hardened (28d)</td>   <td id="dnHd">—</td></tr>
+        <tr><td>Est. batch yield</td> <td id="dnYield">—</td></tr>
+        <tr><td>Unit weight class</td><td id="dnWtCls">—</td></tr>
+      </table>
+      <div class="pnote" id="dnNote"></div>
+    </div>
+  </div>
+
+  <!-- DURABILITY -->
+  <div class="pp pp-d">
+    <div class="ppbar"></div>
+    <div class="pph"><span class="ppt">🛡 Durability</span><span class="ctag">PROP-03</span></div>
+    <div class="ppb">
+      <div class="pbig" id="durScore">—</div>
+      <div class="punit">/ 100 score</div>
+      <div class="ptag" id="durClass" style="border-color:var(--green);color:var(--green)">—</div>
+      <div class="phbar"><div class="phfill" id="durBar" style="background:var(--green)"></div></div>
+      <div class="phscale"><span>Poor</span><span>Adequate</span><span>Excellent</span></div>
+      <table class="pt">
+        <tr><td>Exposure class</td>    <td id="durExpo">—</td></tr>
+        <tr><td>w/b check</td>         <td id="durWB">—</td></tr>
+        <tr><td>Cement check</td>      <td id="durCem">—</td></tr>
+        <tr><td>Carbonation 50yr</td>  <td id="durCarb">—</td></tr>
+      </table>
+      <div class="pnote" id="durNote"></div>
+    </div>
+  </div>
+
+  <!-- OVERALL SCORE -->
+  <div class="pp pp-sum">
+    <div class="ppbar"></div>
+    <div class="pph"><span class="ppt">📊 Mix Score</span><span class="ctag">PROP-04</span></div>
+    <div class="ppb">
+      <div class="ovscore"><div class="ovnum" id="ovNum">—</div><div class="ovlbl">/ 100 mix quality</div></div>
+      <div class="srow">
+        <div class="sitem"><span class="slbl">Strength</span><div class="sbtrack"><div class="sbfill" id="sStr"  style="background:var(--accent)"></div></div><span class="sval" id="sStrV">—</span></div>
+        <div class="sitem"><span class="slbl">Workability</span><div class="sbtrack"><div class="sbfill" id="sWork" style="background:#4a9bbf"></div></div><span class="sval" id="sWorkV">—</span></div>
+        <div class="sitem"><span class="slbl">Durability</span><div class="sbtrack"><div class="sbfill" id="sDur"  style="background:var(--green)"></div></div><span class="sval" id="sDurV">—</span></div>
+        <div class="sitem"><span class="slbl">Economy</span><div class="sbtrack"><div class="sbfill" id="sEcon" style="background:var(--amber)"></div></div><span class="sval" id="sEconV">—</span></div>
+      </div>
+      <div class="pnote" id="ovNote" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+</div><!-- end props-grid -->
+</div><!-- end page-strength -->
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 2: CEMENT BAG CALCULATOR
+     ══════════════════════════════════════════════════ -->
+<div class="page-section" id="page-bags">
+<div class="bag-section">
+
+  <div class="bag-intro">
+    <div class="bag-intro-icon">🧱</div>
+    <div class="bag-intro-text">
+      <h2>Cement Bag Calculator</h2>
+      <p>Enter your mix ratio by weight (Cement : Sand : Granite) and the volume of the element you want to cast. The calculator returns the exact number of 50 kg cement bags, sand, and granite required — including a recommended waste allowance.</p>
+    </div>
+  </div>
+
+  <div class="bag-grid">
+
+    <!-- LEFT: INPUTS -->
+    <div class="card">
+      <div class="ch"><span class="ct">Mix Ratio &amp; Cast Volume</span><span class="ctag">BAG-01</span></div>
+      <div class="cb">
+
+        <div class="sec">Mix Ratio by Weight (C : Sand : Granite)</div>
+
+        <!-- Preset ratios -->
+        <div style="font-size:.58rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase;">Common presets:</div>
+        <div class="ratio-presets">
+          <div class="rpchip sel" id="rp1_1_2" onclick="setRatio(1,1,2,this)">1:1:2</div>
+          <div class="rpchip"    id="rp1_2_4" onclick="setRatio(1,2,4,this)">1:2:4</div>
+          <div class="rpchip"    id="rp1_3_6" onclick="setRatio(1,3,6,this)">1:3:6</div>
+          <div class="rpchip"    id="rp1_1_3" onclick="setRatio(1,1.5,3,this)">1:1.5:3</div>
+          <div class="rpchip"    id="rp1_2_3" onclick="setRatio(1,2,3,this)">1:2:3</div>
+          <div class="rpchip"    id="rpCustom" onclick="focusCustom(this)">Custom</div>
+        </div>
+
+        <div class="r3" style="margin-bottom:10px;">
+          <div class="field"><label>Cement (C)</label><div class="fw"><input type="number" id="rC" value="1" min="1" max="5" step="0.5"></div></div>
+          <div class="field"><label>Sand (S)</label>  <div class="fw"><input type="number" id="rS" value="1" min="1" max="10" step="0.5"></div></div>
+          <div class="field"><label>Granite (G)</label><div class="fw"><input type="number" id="rG" value="2" min="1" max="15" step="0.5"></div></div>
+        </div>
+
+        <!-- Mix proportion visual bar -->
+        <div class="mix-vis" id="mixVisBar">
+          <div class="mv-cement"  id="mvC" style="flex:1">C</div>
+          <div class="mv-sand"    id="mvS" style="flex:1">S</div>
+          <div class="mv-granite" id="mvG" style="flex:2">G</div>
+        </div>
+        <div class="mv-labels">
+          <div class="mv-leg"><div class="mv-dot" style="background:#c8bfb0"></div>Cement</div>
+          <div class="mv-leg"><div class="mv-dot" style="background:#c8a84a"></div>Sand</div>
+          <div class="mv-leg"><div class="mv-dot" style="background:#7a6d60"></div>Granite</div>
+        </div>
+
+        <div class="sec">Element to Cast</div>
+        <div class="r2">
+          <div class="field"><label>Element Type</label>
+            <div class="fw">
+              <select id="elementType" onchange="updateShapeInputs()">
+                <option value="slab">Slab / Floor</option>
+                <option value="beam">Beam / Lintel</option>
+                <option value="column">Column</option>
+                <option value="footing_rect">Pad Footing (Rect.)</option>
+                <option value="footing_strip">Strip Footing</option>
+                <option value="staircase">Staircase Waist</option>
+                <option value="custom">Custom Volume</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Waste Allowance</label>
+            <div class="fw">
+              <select id="wasteAllowance">
+                <option value="0.05">5% (enclosed / precast)</option>
+                <option value="0.10" selected>10% (standard site)</option>
+                <option value="0.15">15% (rough terrain / complex formwork)</option>
+                <option value="0.20">20% (conservative)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic dimension fields -->
+        <div id="dimFields" class="r3" style="margin-top:10px;"></div>
+
+        <!-- Shape preview -->
+        <div class="shape-preview" id="shapePreview"></div>
+
+        <div class="sec">Cement Bag Size &amp; Water Ratio</div>
+        <div class="r2">
+          <div class="field"><label>Bag Size</label>
+            <div class="fw">
+              <select id="bagSize">
+                <option value="50" selected>50 kg (standard)</option>
+                <option value="25">25 kg (half bag)</option>
+                <option value="40">40 kg</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Water/Cement Ratio</label>
+            <div class="fw"><input type="number" id="bagWC" value="0.50" min="0.30" max="0.70" step="0.01"><span class="unit">w/c</span></div>
+          </div>
+        </div>
+
+        <button class="pbtn" onclick="calcBags()">
+          <svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+          Calculate Cement Bags
+        </button>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div>
+
+      <!-- Big number result grid -->
+      <div class="bag-results" id="bagResults">
+        <div class="br-cell highlight">
+          <div class="brc-lbl">Cement Bags</div>
+          <div class="brc-val" id="brBags">—</div>
+          <div class="brc-sub" id="brBagsSub">× 50 kg bags</div>
+        </div>
+        <div class="br-cell">
+          <div class="brc-lbl">Net Volume</div>
+          <div class="brc-val" id="brVol">—</div>
+          <div class="brc-sub">m³ to cast</div>
+        </div>
+        <div class="br-cell">
+          <div class="brc-lbl">Gross Volume</div>
+          <div class="brc-val" id="brVolGross">—</div>
+          <div class="brc-sub">m³ incl. waste</div>
+        </div>
+        <div class="br-cell">
+          <div class="brc-lbl">Total Cement</div>
+          <div class="brc-val" id="brCemKg">—</div>
+          <div class="brc-sub">kg required</div>
+        </div>
+      </div>
+
+      <!-- Detailed material breakdown -->
+      <div class="mat-breakdown" id="matBreakdown">
+        <div class="mat-breakdown-head">Material Quantities Required</div>
+        <table class="mat-table">
+          <thead><tr><th>Material</th><th>kg</th><th>m³ (approx.)</th><th>Bags / Loads</th></tr></thead>
+          <tbody>
+            <tr class="mat-row-cement"><td>Cement</td><td id="mtCemKg">—</td><td id="mtCemM3">—</td><td id="mtCemBags">—</td></tr>
+            <tr class="mat-row-sand">  <td>Sand</td>  <td id="mtSandKg">—</td><td id="mtSandM3">—</td><td id="mtSandLoads">—</td></tr>
+            <tr class="mat-row-granite"><td>Granite</td><td id="mtGranKg">—</td><td id="mtGranM3">—</td><td id="mtGranLoads">—</td></tr>
+            <tr class="mat-row-water"> <td>Water</td>  <td id="mtWaterKg">—</td><td id="mtWaterM3">—</td><td id="mtWaterLoads">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bag visual -->
+      <div class="bag-strip" id="bagStrip">
+        <div class="bag-strip-lbl" id="bagStripLbl">Cement bags — run calculation first</div>
+        <div class="bags-visual" id="bagsVisual"></div>
+        <div class="bag-count-lbl" id="bagCountLbl"></div>
+      </div>
+
+      <!-- Waste tip -->
+      <div class="waste-tip" id="wasteTip" style="display:none">
+        <strong>Site Tip</strong>
+        <span id="wasteTipText"></span>
+      </div>
+
+    </div>
+  </div><!-- end bag-grid -->
+</div>
+</div><!-- end page-bags -->
+
+
+<footer>
+  <span>ConcreteIQ Weight Model · Abrams' Law + ACI 211.1 + ACI 209R + CEB-FIP MC90</span>
+  <span>Verify with cube/cylinder tests per IS 516 / ASTM C39</span>
+</footer>
+</div><!-- end wrapper -->
+
+
+<script>
+/* ═══════════════════════════════════════════
+   UTILITIES
+   ═══════════════════════════════════════════ */
+const g  = id => document.getElementById(id);
+const st = (id, t) => { const e = g(id); if (e) e.textContent = t; };
+const gv = id => parseFloat((g(id) || {}).value) || 0;
+
+/* ═══════════════════════════════════════════
+   PAGE NAV
+   ═══════════════════════════════════════════ */
+function showPage(name, btn) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.pnav-btn').forEach(b => b.classList.remove('active'));
+  g('page-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ═══════════════════════════════════════════
+   STRENGTH PREDICTOR — BATCH PRESETS
+   ═══════════════════════════════════════════ */
+const PRESETS = {
+  bag:  { cement:50,  water:25,  fineAgg:85,  coarseAgg:130, flyash:0 },
+  m3:   { cement:350, water:175, fineAgg:700, coarseAgg:1050,flyash:0 },
+  site: { cement:180, water:90,  fineAgg:340, coarseAgg:520, flyash:25 }
+};
+
+function setBatch(mode) {
+  ['bag','m3','site'].forEach(m =>
+    g('btn' + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle('active', m === mode)
+  );
+  Object.entries(PRESETS[mode]).forEach(([k, v]) => { const e = g(k); if (e) e.value = v; });
+  runAll();
+}
+
+/* ── LIVE RATIOS & BARS ── */
+function updateLive() {
+  const C = gv('cement'), W = gv('water'), FA = gv('fineAgg'), CA = gv('coarseAgg'), Ash = gv('flyash');
+  const binder = C + Ash * 0.70;
+  const wc = C > 0 ? W / C : 0;
+  const wb = binder > 0 ? W / binder : 0;
+  const ac = C > 0 ? (FA + CA) / C : 0;
+  st('wcL', wc.toFixed(3)); st('wbL', wb.toFixed(3)); st('acL', ac.toFixed(2));
+  g('wcL').style.color = wc > 0.60 ? 'var(--amber)' : wc < 0.30 ? 'var(--accent)' : 'var(--green)';
+  const mxW = Math.max(C, W, FA, CA, Ash, 1);
+  function bar(bid, vid, v) {
+    g(bid).style.height = Math.max(4, v / mxW * 100) + '%';
+    g(vid).textContent = v.toFixed(1) + ' kg';
+  }
+  bar('wbC','wvC',C); bar('wbW','wvW',W); bar('wbFA','wvFA',FA); bar('wbCA','wvCA',CA);
+  g('flyWrap').style.display = Ash > 0 ? '' : 'none';
+  if (Ash > 0) bar('wbAsh','wvAsh',Ash);
+}
+
+/* ── COMPUTE PARAMS ── */
+function compute() {
+  const C = Math.max(1, gv('cement')), W = gv('water'), FA = gv('fineAgg'),
+        CA = gv('coarseAgg'), Ash = gv('flyash');
+  const gr = gv('cementGrade') || 43, pl = gv('plasticizer'),
+        age = gv('curingAge') || 28, comp = gv('compaction') || 0.97,
+        curCond = gv('curingCond') || 1, aggCond = gv('aggCond') || 1, msz = gv('aggSize') || 20;
+  const binder = C + Ash * 0.70;
+  const wEff = W * (1 - pl * 0.018);
+  const wb = Math.max(0.20, wEff / binder), wc = wEff / C;
+  const totalAgg = FA + CA, ac = totalAgg / C, faRatio = totalAgg > 0 ? FA / totalAgg : 0.4;
+  return { C, W, wEff, FA, CA, Ash, gr, pl, age, comp, curCond, aggCond, msz, binder, wb, wc, totalAgg, ac, faRatio };
+}
+
+/* ── STRENGTH ── */
+function predStrength(p) {
+  const COEF = { 33:{A:52,B:2.20}, 43:{A:62,B:2.35}, 53:{A:74,B:2.50}, 52.5:{A:70,B:2.45}, 42.5:{A:65,B:2.38} };
+  const { A, B } = COEF[p.gr] || COEF[43];
+  let f = A * Math.exp(-B * p.wb);
+  f *= Math.max(.88, 1 - .10 * Math.pow(p.faRatio - .40, 2));
+  f *= Math.max(.72, Math.min(1.04, 1 - .016 * Math.pow(p.ac - 4.5, 2) / 4.5));
+  f *= p.msz === 10 ? .96 : p.msz === 40 ? 1.03 : 1.0;
+  f *= p.aggCond;
+  const CURE = { 3:.40, 7:.65, 28:1, 56:1.14, 90:1.22 };
+  const curF = (CURE[p.age] || 1) * p.curCond;
+  f *= p.comp * curF;
+  f = Math.max(4, Math.min(115, f));
+  const ref28 = f / curF;
+  let gs, gc, gbg;
+  if      (f < 10) { gs='M10'; gc='#888'; gbg='#f0f0f0'; }
+  else if (f < 15) { gs='M15'; gc='#999'; gbg='#f4f4f0'; }
+  else if (f < 20) { gs='M20'; gc='var(--amber)'; gbg='#fff8f0'; }
+  else if (f < 25) { gs='M25'; gc='var(--green)'; gbg='#f0faf5'; }
+  else if (f < 30) { gs='M30'; gc='var(--green)'; gbg='#f0faf5'; }
+  else if (f < 40) { gs='M35–40'; gc='var(--blue)'; gbg='#f0f6ff'; }
+  else if (f < 60) { gs='M45–55'; gc='var(--blue)'; gbg='#e8f2ff'; }
+  else             { gs='M60+'; gc='var(--accent)'; gbg='#fff0f0'; }
+
+  g('resultNum').textContent = f.toFixed(1);
+  g('resultNum').classList.remove('pop'); void g('resultNum').offsetWidth; g('resultNum').classList.add('pop');
+  g('gradeBadge').textContent = gs;
+  g('gradeBadge').style.borderColor = gc;
+  g('gradeBadge').style.color = gc;
+  g('gradeBadge').style.background = gbg;
+
+  document.querySelectorAll('.gseg').forEach(seg => {
+    const mn = +seg.dataset.min, mx = +seg.dataset.max;
+    seg.classList.remove('cur');
+    if (f >= mn && f < mx) { seg.classList.add('lit'); seg.classList.remove('dim'); seg.classList.add('cur'); }
+    else if (f > mn) { seg.classList.add('lit'); seg.classList.remove('dim'); }
+    else { seg.classList.remove('lit'); seg.classList.add('dim'); }
+  });
+
+  const tot = p.C + p.W + p.FA + p.CA + p.Ash;
+  st('sBatch', tot.toFixed(1) + ' kg');
+  st('sWC', p.wc.toFixed(3)); st('sWB', p.wb.toFixed(3)); st('sAC', p.ac.toFixed(2));
+  st('sFA', (p.faRatio * 100).toFixed(1) + '%');
+  st('sNom', '1 : ' + (p.FA / p.C).toFixed(2) + ' : ' + (p.CA / p.C).toFixed(2));
+  st('s28', ref28.toFixed(1) + ' MPa');
+  st('sGrade', gs);
+
+  const flags = [];
+  if (p.wb > 0.60) flags.push('w/b = ' + p.wb.toFixed(2) + ' exceeds 0.60 — reduce water or add SP.');
+  if (p.wb < 0.28) flags.push('Very low w/b — workability risk.');
+  if (p.faRatio > 0.55) flags.push('High sand ratio ' + (p.faRatio * 100).toFixed(0) + '%.');
+  if (f < 20) flags.push('Below M20 — check structural suitability.');
+  showNote('strNote', flags.length ? 'warn' : 'ok', flags.length ? '⚠ ' + flags.join(' ⚠ ') : '✓ Acceptable range for ' + gs + '.');
+  return f;
+}
+
+/* ── WORKABILITY ── */
+function predWork(p) {
+  let sl = -210 + 480 * p.wb + p.pl * 80 + (p.msz - 20) * 1.2;
+  sl = Math.max(5, Math.min(225, sl));
+  let cls, nc, nt;
+  if      (sl < 30)  { cls='S1 — Stiff';      nc='warn'; nt='Dry mix — strong vibration required.'; }
+  else if (sl < 80)  { cls='S2 — Low';         nc='warn'; nt='Low workability — ensure adequate compaction.'; }
+  else if (sl < 130) { cls='S3 — Medium';      nc='ok';   nt='Good all-purpose workability for RC.'; }
+  else if (sl < 180) { cls='S4 — High';        nc='ok';   nt='High — suitable for pumping, congested rebar.'; }
+  else               { cls='S5 — Very high';   nc='warn'; nt='Very high — check segregation resistance.'; }
+  st('wkSlump', Math.round(sl));
+  st('wkClass', cls);
+  g('wkClass').style.borderColor = '#4a9bbf'; g('wkClass').style.color = '#4a9bbf';
+  g('wkBar').style.width = Math.min(100, sl / 225 * 100) + '%';
+  st('wkCls',  cls);
+  st('wkVebe', Math.max(0, 12 - sl / 18).toFixed(0) + ' s');
+  st('wkCF',   Math.min(0.98, 0.70 + sl * 0.0012).toFixed(3));
+  st('wkFlow',  sl < 50 ? 'Low' : sl < 100 ? 'Normal' : sl < 180 ? 'High' : 'Very high');
+  showNote('wkNote', nc, nt);
+  return sl;
+}
+
+/* ── DENSITY ── */
+function predDensity(p) {
+  const AD = 2650;
+  const Vc = p.C / 3150, Vw = p.wEff / 1000, Vfa = p.FA / AD, Vca = p.CA / AD,
+        Vash = p.Ash / 2300, Vair = 0.02;
+  const Vtot = Vc + Vw + Vfa + Vca + Vash + Vair;
+  const scale = 1 / Vtot;
+  const freshDen = (p.C + p.wEff + p.FA + p.CA + p.Ash) * scale;
+  const boundW = Math.min(p.wEff * scale, p.C * scale * 0.23);
+  const hardDen = freshDen - (p.wEff * scale - boundW) * 0.70;
+  const batchTot = p.C + p.wEff + p.FA + p.CA + p.Ash;
+  const yieldM3 = (batchTot / freshDen).toFixed(4);
+  let cls, clr, nc, nt;
+  if      (freshDen < 2000) { cls='Lightweight'; clr='#4a9bbf';       nc='warn'; nt='Lightweight — verify structural load assumptions.'; }
+  else if (freshDen < 2200) { cls='Semi-light';  clr='var(--amber)';  nc='warn'; nt='Below normal weight — verify aggregate proportions.'; }
+  else if (freshDen < 2500) { cls='Normal wt.';  clr='var(--green)';  nc='ok';   nt='Normal weight concrete — typical structural range.'; }
+  else if (freshDen < 2900) { cls='Heavy wt.';   clr='var(--blue)';   nc='ok';   nt='Heavyweight — high-density aggregates.'; }
+  else                      { cls='Very heavy';  clr='var(--accent)'; nc='warn'; nt='Very heavy — verify aggregate type and source.'; }
+  st('dnFresh', Math.round(freshDen) + ' kg/m³');
+  st('dnClass', cls); g('dnClass').style.borderColor = clr; g('dnClass').style.color = clr;
+  g('dnBar').style.width = Math.min(100, (freshDen - 1600) / 1400 * 100) + '%';
+  st('dnFr',    Math.round(freshDen) + ' kg/m³');
+  st('dnHd',    Math.round(hardDen)  + ' kg/m³');
+  st('dnYield', yieldM3 + ' m³ / batch');
+  st('dnWtCls', cls);
+  showNote('dnNote', nc, nt);
+  return freshDen;
+}
+
+/* ── DURABILITY ── */
+function predDur(p, f28) {
+  let expo, wbLim, cemMin;
+  if      (p.wb <= 0.45) { expo='XS3/XC4 — Very severe'; wbLim=0.45; cemMin=360; }
+  else if (p.wb <= 0.50) { expo='XC3/XD1 — Severe';      wbLim=0.50; cemMin=320; }
+  else if (p.wb <= 0.55) { expo='XC2 — Moderate';         wbLim=0.55; cemMin=300; }
+  else if (p.wb <= 0.60) { expo='XC1 — Mild';             wbLim=0.60; cemMin=260; }
+  else                   { expo='X0 — Dry';               wbLim=0.65; cemMin=220; }
+  const AD = 2350;
+  const batchTot = p.C + p.wEff + p.FA + p.CA + p.Ash;
+  const Cpm3 = p.C * AD / batchTot;
+  const wbOK = p.wb <= wbLim, cemOK = Cpm3 >= cemMin;
+  const carb50 = ((3.5 * Math.exp(2.3 * p.wb)) * Math.sqrt(50)).toFixed(0) + ' mm';
+  let score = 100;
+  if (!wbOK)  score -= 30;
+  if (!cemOK) score -= 20;
+  const capPoro = Math.max(0, p.wb - 0.36) / (p.wb + 0.32);
+  score -= Math.round(capPoro * 60);
+  score = Math.max(0, Math.min(100, score));
+  let cls, clr, nc, nt;
+  if      (score >= 80) { cls='Excellent'; clr='var(--green)'; nc='ok';   nt='Meets severe exposure durability requirements.'; }
+  else if (score >= 60) { cls='Good';      clr='var(--green)'; nc='ok';   nt='Adequate for moderate exposure class.'; }
+  else if (score >= 40) { cls='Marginal';  clr='var(--amber)'; nc='warn'; nt='Borderline — reduce w/b or increase cement content.'; }
+  else                  { cls='Poor';      clr='var(--accent)';nc='crit'; nt='Poor durability — redesign mix urgently.'; }
+  st('durScore', score); st('durClass', cls);
+  g('durClass').style.borderColor = clr; g('durClass').style.color = clr;
+  g('durBar').style.width = score + '%';
+  st('durExpo', expo);
+  st('durWB',   wbOK  ? '✓ ' + p.wb.toFixed(2) + ' ≤ ' + wbLim : '✗ ' + p.wb.toFixed(2) + ' > ' + wbLim);
+  st('durCem',  cemOK ? '✓ ' + Math.round(Cpm3) + ' ≥ ' + cemMin + ' kg/m³' : '✗ ' + Math.round(Cpm3) + ' < ' + cemMin + ' kg/m³');
+  st('durCarb', carb50);
+  showNote('durNote', nc, nt);
+  return score;
+}
+
+/* ── OVERALL SCORE (4 dimensions) ── */
+function updateScore(f28, sl, dur, p) {
+  const strIdx  = Math.min(100, f28 / 60 * 100);
+  const workIdx = sl < 10 ? 15 : Math.min(100, 20 + sl * 0.35);
+  const durIdx  = dur;
+  const econIdx = Math.max(0, 100 - (p.C - 10) * 0.6);
+  const scores  = [strIdx, workIdx, durIdx, econIdx];
+  const overall = Math.round(scores.reduce((a, b) => a + b, 0) / 4);
+  ['Str','Work','Dur','Econ'].forEach((k, i) => {
+    g('s' + k).style.width = scores[i] + '%';
+    st('s' + k + 'V', Math.round(scores[i]));
+  });
+  st('ovNum', overall);
+  showNote('ovNote',
+    overall >= 70 ? 'ok' : overall >= 50 ? 'warn' : 'crit',
+    overall >= 70 ? 'Well-balanced mix — strong all-round performance.' :
+    overall >= 50 ? 'Acceptable. Review flagged individual properties.' :
+                    'Mix needs improvement. Check durability and w/b ratio.'
+  );
+}
+
+/* ── UTIL ── */
+function showNote(id, cls, text) {
+  const e = g(id); if (!e) return;
+  e.className = 'pnote ' + cls; e.textContent = text; e.style.display = 'block';
+}
+
+/* ── MASTER RUN ── */
+function runAll() {
+  updateLive();
+  const p   = compute();
+  const f28 = predStrength(p);
+  const sl  = predWork(p);
+  predDensity(p);
+  const dur = predDur(p, f28);
+  updateScore(f28, sl, dur, p);
+}
+
+document.querySelectorAll('#page-strength input, #page-strength select').forEach(e => e.addEventListener('input', runAll));
+window.addEventListener('load', () => setTimeout(runAll, 250));
+
+
+/* ═══════════════════════════════════════════
+   CEMENT BAG CALCULATOR
+   ═══════════════════════════════════════════ */
+
+/* ── ELEMENT TYPE → DIMENSION INPUTS ── */
+const ELEM_CONFIGS = {
+  slab:         { fields:[{id:'d1',lbl:'Length',unit:'m'},{id:'d2',lbl:'Width',unit:'m'},{id:'d3',lbl:'Thickness',unit:'m'}], defaults:[6,4,0.15] },
+  beam:         { fields:[{id:'d1',lbl:'Length',unit:'m'},{id:'d2',lbl:'Width',unit:'m'},{id:'d3',lbl:'Depth',unit:'m'}],     defaults:[5,0.30,0.45] },
+  column:       { fields:[{id:'d1',lbl:'Width',unit:'m'}, {id:'d2',lbl:'Depth',unit:'m'},{id:'d3',lbl:'Height',unit:'m'}],   defaults:[0.30,0.30,3.0] },
+  footing_rect: { fields:[{id:'d1',lbl:'Length',unit:'m'},{id:'d2',lbl:'Width',unit:'m'},{id:'d3',lbl:'Depth',unit:'m'}],    defaults:[1.5,1.5,0.40] },
+  footing_strip:{ fields:[{id:'d1',lbl:'Length',unit:'m'},{id:'d2',lbl:'Width',unit:'m'},{id:'d3',lbl:'Depth',unit:'m'}],    defaults:[10,0.60,0.45] },
+  staircase:    { fields:[{id:'d1',lbl:'Width',unit:'m'}, {id:'d2',lbl:'Waist',unit:'m'},{id:'d3',lbl:'Span (horiz)',unit:'m'}], defaults:[1.2,0.15,3.0] },
+  custom:       { fields:[{id:'d1',lbl:'Volume',unit:'m³'}], defaults:[1.0] }
+};
+
+const SHAPE_SVGS = {
+  slab:   `<svg class="shape-svg" width="160" height="60" viewBox="0 0 160 60"><rect x="10" y="20" width="140" height="30" rx="2" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5"/><text x="80" y="38" text-anchor="middle" font-size="10" fill="#3d3832" font-family="monospace">L × W × t</text></svg>`,
+  beam:   `<svg class="shape-svg" width="160" height="70" viewBox="0 0 160 70"><rect x="20" y="10" width="120" height="50" rx="2" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5"/><text x="80" y="40" text-anchor="middle" font-size="10" fill="#3d3832" font-family="monospace">L × b × d</text></svg>`,
+  column: `<svg class="shape-svg" width="80" height="120" viewBox="0 0 80 120"><rect x="20" y="5" width="40" height="110" rx="2" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5"/><text x="40" y="65" text-anchor="middle" font-size="9" fill="#3d3832" font-family="monospace">b×d×h</text></svg>`,
+  footing_rect:`<svg class="shape-svg" width="120" height="70" viewBox="0 0 120 70"><rect x="10" y="15" width="100" height="45" rx="2" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5"/><text x="60" y="42" text-anchor="middle" font-size="9" fill="#3d3832" font-family="monospace">L × W × D</text></svg>`,
+  footing_strip:`<svg class="shape-svg" width="160" height="60" viewBox="0 0 160 60"><rect x="10" y="15" width="140" height="35" rx="2" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5"/><text x="80" y="36" text-anchor="middle" font-size="9" fill="#3d3832" font-family="monospace">L × w × D</text></svg>`,
+  staircase:`<svg class="shape-svg" width="140" height="80" viewBox="0 0 140 80"><polygon points="10,70 130,70 130,20 10,55" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5"/><text x="70" y="55" text-anchor="middle" font-size="9" fill="#3d3832" font-family="monospace">Waist slab</text></svg>`,
+  custom: `<svg class="shape-svg" width="100" height="70" viewBox="0 0 100 70"><rect x="15" y="10" width="70" height="50" rx="4" fill="#c8bfb0" stroke="#8a7d6e" stroke-width="1.5" stroke-dasharray="6,3"/><text x="50" y="40" text-anchor="middle" font-size="10" fill="#3d3832" font-family="monospace">V m³</text></svg>`
+};
+
+function updateShapeInputs() {
+  const type = g('elementType').value;
+  const cfg  = ELEM_CONFIGS[type];
+  const cont = g('dimFields');
+  cont.innerHTML = '';
+  cfg.fields.forEach((f, i) => {
+    cont.innerHTML += `<div class="field">
+      <label>${f.lbl}</label>
+      <div class="fw"><input type="number" id="${f.id}" value="${cfg.defaults[i]}" min="0.01" step="0.01"><span class="unit">${f.unit}</span></div>
+    </div>`;
+  });
+  // Pad to 3 if needed
+  while (cont.children.length < 3 && type !== 'custom') {
+    cont.innerHTML += `<div class="field"></div>`;
+  }
+  g('shapePreview').innerHTML = (SHAPE_SVGS[type] || '') + `<div class="shape-dim-label">${type.replace('_',' ')} — enter dimensions above</div>`;
+  // Attach listeners
+  cfg.fields.forEach(f => {
+    const el = g(f.id);
+    if (el) el.addEventListener('input', updateMixVisBar);
+  });
+  updateMixVisBar();
+}
+
+/* ── MIX VISUAL BAR ── */
+function updateMixVisBar() {
+  const rC = gv('rC') || 1, rS = gv('rS') || 1, rG = gv('rG') || 2;
+  g('mvC').style.flex = rC;
+  g('mvS').style.flex = rS;
+  g('mvG').style.flex = rG;
+  g('mvC').textContent = rC > 0.5 ? 'C' : '';
+  g('mvS').textContent = rS > 0.5 ? 'S' : '';
+  g('mvG').textContent = rG > 0.5 ? 'G' : '';
+}
+
+/* ── PRESET RATIO SELECTION ── */
+function setRatio(c, s, gr, el) {
+  document.querySelectorAll('.rpchip').forEach(ch => ch.classList.remove('sel'));
+  el.classList.add('sel');
+  g('rC').value = c; g('rS').value = s; g('rG').value = gr;
+  updateMixVisBar();
+}
+
+function focusCustom(el) {
+  document.querySelectorAll('.rpchip').forEach(ch => ch.classList.remove('sel'));
+  el.classList.add('sel');
+  g('rC').focus();
+}
+
+/* ── COMPUTE NET VOLUME from element type ── */
+function getNetVolume() {
+  const type = g('elementType').value;
+  const d1 = gv('d1'), d2 = gv('d2'), d3 = gv('d3');
+  if (type === 'custom')       return d1;
+  if (type === 'staircase')    return d1 * d2 * d3 / Math.cos(Math.atan(0.70)); // approx waist slab volume
+  return d1 * d2 * d3; // L × W × D for all rectangular elements
+}
+
+/* ── MAIN CALC ── */
+function calcBags() {
+  const rC   = gv('rC') || 1;
+  const rS   = gv('rS') || 1;
+  const rG   = gv('rG') || 2;
+  const bagSz = gv('bagSize') || 50;
+  const wc   = gv('bagWC') || 0.50;
+  const waste = gv('wasteAllowance') || 0.10;
+
+  const netVol   = getNetVolume();
+  if (netVol <= 0) { alert('Please enter valid dimensions.'); return; }
+  const grossVol = netVol * (1 + waste);
+
+  /* ── Dry volume factor ──
+     Fresh concrete volume ≈ 0.67 × dry volume of materials (voids fill in)
+     So dry volume needed = grossVol / 0.67                                  */
+  const dryVol   = grossVol / 0.67;
+
+  /* ── Total ratio parts ── */
+  const sumParts = rC + rS + rG;
+
+  /* ── Cement needed (kg) ──
+     Using unit weight of concrete mix ≈ 1500 kg/m³ for dry loose mix      */
+  const dryDensity = 1500; // kg/m³ dry loose mix
+  const totalDryMass = dryVol * dryDensity;
+
+  const cementKg  = (rC / sumParts) * totalDryMass;
+  const sandKg    = (rS / sumParts) * totalDryMass;
+  const graniteKg = (rG / sumParts) * totalDryMass;
+  const waterKg   = cementKg * wc;
+
+  /* ── Bags ── */
+  const bagsExact = cementKg / bagSz;
+  const bagsWhole = Math.ceil(bagsExact);
+
+  /* ── Volume approx (SSD densities) ── */
+  const cemM3  = (cementKg  / 1500).toFixed(3);
+  const sandM3 = (sandKg    / 1600).toFixed(3);
+  const granM3 = (graniteKg / 1650).toFixed(3);
+  const watM3  = (waterKg   / 1000).toFixed(3);
+
+  /* ── Sand & granite load approximations (tipper ~ 5 tonnes) ── */
+  const sandLoads = (sandKg    / 5000).toFixed(2) + ' tipper loads';
+  const granLoads = (graniteKg / 5000).toFixed(2) + ' tipper loads';
+
+  /* ── Waste tip ── */
+  let wasteTipTxt = '';
+  if (waste >= 0.15) wasteTipTxt = `With a ${(waste*100).toFixed(0)}% waste factor, you have a generous buffer. Order ${bagsWhole} bags. Store on dry pallets off the ground.`;
+  else wasteTipTxt = `With a ${(waste*100).toFixed(0)}% waste factor, order ${bagsWhole} bags of ${bagSz} kg cement. Keep 1–2 extra bags on standby for overpour or spills.`;
+
+  /* ── DOM UPDATE ── */
+  st('brBags', bagsWhole);
+  st('brBagsSub', '× ' + bagSz + ' kg bags  (' + bagsExact.toFixed(1) + ' exact)');
+  st('brVol', netVol.toFixed(3) + ' m³');
+  st('brVolGross', grossVol.toFixed(3) + ' m³');
+  st('brCemKg', Math.round(cementKg) + ' kg');
+
+  st('mtCemKg',    Math.round(cementKg)  + ' kg');
+  st('mtCemM3',    cemM3  + ' m³');
+  st('mtCemBags',  bagsWhole + ' bags of ' + bagSz + ' kg');
+  st('mtSandKg',   Math.round(sandKg)    + ' kg');
+  st('mtSandM3',   sandM3 + ' m³');
+  st('mtSandLoads',sandLoads);
+  st('mtGranKg',   Math.round(graniteKg) + ' kg');
+  st('mtGranM3',   granM3 + ' m³');
+  st('mtGranLoads',granLoads);
+  st('mtWaterKg',  Math.round(waterKg)   + ' L');
+  st('mtWaterM3',  watM3  + ' m³');
+  st('mtWaterLoads', Math.ceil(waterKg / 25) + ' × 25 L jerry cans');
+
+  /* ── Bag visual ── */
+  const bagVis = g('bagsVisual');
+  bagVis.innerHTML = '';
+  const MAX_ICONS = 60;
+  const show = Math.min(bagsWhole, MAX_ICONS);
+  const full  = Math.floor(bagsExact);
+  for (let i = 0; i < show; i++) {
+    const isPartial = (i === full && bagsExact % 1 > 0.05);
+    bagVis.innerHTML += `<div class="bag-icon ${isPartial ? 'partial' : ''}">
+      <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1a3 3 0 00-6 0c0 .12.11.56.18 1H10L8 8v12a2 2 0 002 2h8a2 2 0 002-2V8l-2-2zm-6-2a1 1 0 011 1c0 .19-.07.45-.14.69L14 6h-1.14l-.14-.31A3.39 3.39 0 0112.55 5a1 1 0 011.45-.97z"/></svg>
+    </div>`;
+  }
+  if (bagsWhole > MAX_ICONS) bagVis.innerHTML += `<div style="font-family:'Roboto Mono',monospace;font-size:.65rem;color:var(--muted);align-self:center;margin-left:6px;">+ ${bagsWhole - MAX_ICONS} more</div>`;
+
+  g('bagStripLbl').textContent = `${bagsWhole} cement bag${bagsWhole !== 1 ? 's' : ''} of ${bagSz} kg (${bagsExact.toFixed(1)} exact)`;
+  g('bagCountLbl').textContent = `Full bags: ${Math.floor(bagsExact)}  ·  Partial bag: ${bagsExact % 1 > 0.05 ? 'Yes ('+((bagsExact%1)*bagSz).toFixed(1)+' kg)' : 'None'}`;
+
+  g('wasteTipText').textContent = wasteTipTxt;
+  g('wasteTip').style.display   = 'block';
+}
+
+/* ── INIT BAG CALC ── */
+g('rC').addEventListener('input', updateMixVisBar);
+g('rS').addEventListener('input', updateMixVisBar);
+g('rG').addEventListener('input', updateMixVisBar);
+window.addEventListener('load', () => {
+  updateShapeInputs();
+  setTimeout(runAll, 250);
+});
+</script>
+</body>
+</html>
